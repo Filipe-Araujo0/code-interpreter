@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     SANDBOX_MAX_EXECUTION_TIME: int = 300  # Most seconds one run may take; default when no timeout_seconds is sent
 
     # File management
-    FILE_MAX_UPLOAD_SIZE: int = 32 * 1024 * 1024  # 32MiB
+    FILE_MAX_UPLOAD_SIZE: int = 64 * 1024 * 1024  # 64MiB
     FILE_ALLOWED_EXTENSIONS: Set[str] = {
         # Programming languages
         "py",

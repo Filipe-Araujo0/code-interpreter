@@ -6,7 +6,7 @@ prefix = "/v1"
 max_execution_time = 300
 
 [files]
-max_upload_size = 33554432
+max_upload_size = 67108864
 allowed_extensions = [
     "py",
     "c",

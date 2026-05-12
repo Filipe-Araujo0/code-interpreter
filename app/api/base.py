@@ -232,6 +232,8 @@ async def upload_files(
     except ValueError as e:
         logger.error(f"Upload failed: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Unexpected error during upload: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Internal server error during file upload")
