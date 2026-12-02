@@ -45,6 +45,14 @@ class CodeExecutionRequest(BaseModel):
         examples=["asst_axIyVEqAa3UVppsVP3WTl5So"],
     )
     files: Optional[List[RequestFile]] = Field(None, description="Array of file references to be used during execution")
+    timeout_seconds: float | None = Field(
+        None,
+        gt=0,
+        description=(
+            "Optional wall-clock limit for this run, in seconds. It is capped by the server's "
+            "sandbox max_execution_time, which is also the limit when this field is omitted."
+        ),
+    )
 
 
 class ExecutionResult(BaseModel):

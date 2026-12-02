@@ -2,52 +2,55 @@ Legenda: path:{lines}  (lines = total de linhas via wc -l)
 .
 └── .
     ├── Dockerfile:31
-    ├── GEMINI_NODE_TOOL_INTEGRATION.md:525
-    ├── README.md:146
+    ├── README.md:185
     ├── app
     │   ├── __init__.py:0
     │   ├── api
     │   │   ├── __init__.py:0
-    │   │   ├── base.py:297
+    │   │   ├── base.py:307
     │   │   ├── container.py:18
     │   │   ├── exceptions.py:6
     │   │   └── librechat.py:284
     │   ├── main.py:74
     │   ├── models
     │   │   ├── __init__.py:0
-    │   │   ├── base.py:114
+    │   │   ├── base.py:122
     │   │   └── librechat.py:84
     │   ├── services
     │   │   ├── __init__.py:0
     │   │   ├── cleanup.py:74
-    │   │   ├── database.py:158
-    │   │   ├── docker_executor.py:577
-    │   │   └── file_manager.py:193
+    │   │   ├── database.py:155
+    │   │   ├── docker_executor.py:609
+    │   │   └── file_manager.py:192
     │   ├── shared
     │   │   ├── __init__.py:0
-    │   │   ├── config.py:112
+    │   │   ├── config.py:150
+    │   │   ├── config_toml.py:60
     │   │   └── const.py:9
     │   └── utils
     │       ├── __init__.py:0
     │       ├── generate_id.py:8
     │       └── logging.py:94
-    ├── compose.prod.yml:23
-    ├── compose.yml:49
+    ├── compose.yml:51
     ├── docker
-    │   └── python-exec.Dockerfile:34
-    ├── gitree.txt:1
+    │   └── python-exec.Dockerfile:76
     ├── pyproject.toml:32
-    ├── python_container_requirements.txt:365
+    ├── python_container_requirements.txt:371
     ├── python_container_requirements_lite.txt:29
+    ├── reports
+    │   └── relatorio-incidente-prune-2026-04-08.md:63
+    ├── settings.toml:63
     ├── tests
     │   ├── __init__.py:0
-    │   ├── conftest.py:43
+    │   ├── conftest.py:44
     │   ├── librechat
     │   │   └── test_librechat_file_operations.py:185
     │   └── main
+    │       ├── test_config_loading.py:66
+    │       ├── test_execution_time_limit.py:78
     │       ├── test_file_modification_edge_cases.py:795
     │       ├── test_file_modification_tracking.py:224
-    │       ├── test_file_operations.py:216
+    │       ├── test_file_operations.py:212
     │       ├── test_health.py:9
     │       ├── test_memory_limit.py:121
     │       ├── test_models.py:152
@@ -55,4 +58,4 @@ Legenda: path:{lines}  (lines = total de linhas via wc -l)
     │       └── test_r_code_execution.py:33
     └── uv.lock:1252
 
-12 directories, 43 files
+13 directories, 45 files

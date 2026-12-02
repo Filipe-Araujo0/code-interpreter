@@ -19,7 +19,7 @@ from ..models.base import (
     FileRef,
     CodeExecutionRequest,
 )
-from ..services.docker_executor import docker_executor
+from ..services.docker_executor import ExecutionTimeoutError, docker_executor
 from ..services.file_manager import FileManager
 from ..shared.config import get_settings
 from app.utils.generate_id import generate_id
@@ -104,7 +104,13 @@ async def execute_code(
                     continue
 
         # Execute code in Docker container
-        result = await docker_executor.execute(code=request.code, session_id=session_id, lang=request.lang, files=files)
+        result = await docker_executor.execute(
+            code=request.code,
+            session_id=session_id,
+            lang=request.lang,
+            files=files,
+            timeout_seconds=request.timeout_seconds,
+        )
 
         # Add a language-specific error message if the stdout is empty
         if not result.get("stdout"):
@@ -156,6 +162,10 @@ async def execute_code(
         )
 
         return response
+    except ExecutionTimeoutError as e:
+        # 504 tells the caller the run was stopped for taking too long, as opposed to the service failing
+        logger.warning(str(e))
+        raise HTTPException(status_code=504, detail=str(e))
     except Exception as e:
         logger.error(f"Error executing code: {str(e)}", exc_info=True)
         raise HTTPException(status_code=503, detail=str(e))

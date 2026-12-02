@@ -88,6 +88,12 @@ The code executor launches Docker containers and mounts a host directory into th
 
 If `HOST_PATH` and the mounted path do not match, the internal Docker executor will fail with errors like `invalid mount config for type "bind": bind source path does not exist`.
 
+### Time limit of a code run
+
+(Added 2026-12-02T14:14:44-03:00.) Every run is time limited. `POST /v1/execute` accepts an optional `timeout_seconds` (greater than zero). The limit of the run is that value, never above `max_execution_time` in `settings.toml` (`SANDBOX_MAX_EXECUTION_TIME`, 300 s by default), which is also the limit when the field is omitted. Only the user's code counts, not the container start.
+
+When the limit is reached the container is removed, which is what stops the code, nothing from that run is returned (no output, no files), and the answer is `504` with a message that names the limit. Before this change the setting existed but was not applied, so code could run forever.
+
 ### Configuring LibreChat
 
 LibreChat is configured to use the code interpreter API by default.

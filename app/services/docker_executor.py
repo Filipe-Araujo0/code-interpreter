@@ -20,6 +20,14 @@ from .database import db_manager
 settings = get_settings()
 
 
+class ExecutionTimeoutError(Exception):
+    """The code ran past its time limit and was stopped (its container is removed)."""
+
+    def __init__(self, seconds: float):
+        super().__init__(f"Execution exceeded the time limit of {seconds:g} s and was stopped.")
+        self.seconds = seconds
+
+
 @dataclass
 class ContainerMetrics:
     start_time: datetime
@@ -56,6 +64,14 @@ class DockerExecutor:
         "py": {"empty_output": "Empty. Make sure to explicitly print() the results in Python"},
         "r": {"empty_output": "Empty. Make sure to use print() or cat() to display results in R"},
     }
+
+    @staticmethod
+    def run_time_limit(requested_seconds: float | None) -> float:
+        """Wall-clock limit for one run: what the caller asked for, never above the server's maximum."""
+        server_max = float(settings.SANDBOX_MAX_EXECUTION_TIME)
+        if requested_seconds is None:
+            return server_max
+        return min(requested_seconds, server_max)
 
     def __init__(self):
         self._container_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_CONTAINERS)
@@ -271,10 +287,16 @@ class DockerExecutor:
         lang: Literal["py", "r"],
         files: Optional[List[Dict[str, Any]]] = None,
         config: Optional[Dict[str, Any]] = None,
+        timeout_seconds: float | None = None,
     ) -> Dict[str, Any]:
-        """Execute code in a Docker container with file management."""
+        """Execute code in a Docker container with file management.
+
+        Raises ExecutionTimeoutError when the code is still running after its time limit; the
+        container is removed, which also stops the code.
+        """
         container = None
         config = config or {}
+        run_limit = self.run_time_limit(timeout_seconds)
 
         try:
             # Ensure Docker client is initialized and valid
@@ -446,16 +468,23 @@ class DockerExecutor:
 
                     # Execute the code with the appropriate interpreter
                     exec = await container.exec(cmd=[*exec_cmd, code], user="jovyan", stdout=True, stderr=True)
-                    # Use raw API call to get output
+                    # Use raw API call to get output. Only the user's code is time limited, not the
+                    # container start; when the limit is hit the container is removed in `finally`,
+                    # which is what actually stops the code.
                     exec_url = f"exec/{exec._id}/start"
-                    async with self._docker._query(
-                        exec_url,
-                        method="POST",
-                        headers={"Content-Type": "application/json"},
-                        data=json.dumps({"Detach": False, "Tty": False}),
-                    ) as response:
-                        output = await response.read()
-                        output_text = self._clean_output(output)
+                    try:
+                        async with asyncio.timeout(run_limit):
+                            async with self._docker._query(
+                                exec_url,
+                                method="POST",
+                                headers={"Content-Type": "application/json"},
+                                data=json.dumps({"Detach": False, "Tty": False}),
+                            ) as response:
+                                output = await response.read()
+                                output_text = self._clean_output(output)
+                    except TimeoutError:
+                        logger.warning(f"Code exceeded its time limit of {run_limit:g} s; stopping it")
+                        raise ExecutionTimeoutError(run_limit)
 
                     # Check execution status
                     exec_inspect = await exec.inspect()
@@ -523,6 +552,8 @@ class DockerExecutor:
                         },
                     }
 
+                except ExecutionTimeoutError:
+                    raise
                 except Exception as e:
                     logger.error(f"Error in docker execution: {str(e)}")
                     return {
@@ -542,6 +573,8 @@ class DockerExecutor:
                         except Exception as e:
                             logger.error(f"Error removing container: {str(e)}")
 
+        except ExecutionTimeoutError:
+            raise
         except Exception as e:
             logger.error(f"Error in docker execution: {str(e)}")
             return {

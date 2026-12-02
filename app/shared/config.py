@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/v1"  # API prefix
 
     # Code execution sandbox settings
-    SANDBOX_MAX_EXECUTION_TIME: int = 300  # Docker container execution time limit in seconds
+    SANDBOX_MAX_EXECUTION_TIME: int = 300  # Most seconds one run may take; default when no timeout_seconds is sent
 
     # File management
     FILE_MAX_UPLOAD_SIZE: int = 32 * 1024 * 1024  # 32MiB
